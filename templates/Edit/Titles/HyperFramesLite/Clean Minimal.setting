@@ -1,0 +1,205 @@
+{
+	Tools = ordered() {
+		CleanMinimal = MacroOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				StyledText = InstanceInput {
+					SourceOp = "CaptionText",
+					Source = "StyledText",
+					Name = "Caption Text",
+					Page = "Controls",
+				},
+				Font = InstanceInput {
+					SourceOp = "CaptionText",
+					Source = "Font",
+					Name = "Font",
+					ControlGroup = 1,
+					Page = "Controls",
+				},
+				Style = InstanceInput {
+					SourceOp = "CaptionText",
+					Source = "Style",
+					Name = "Font Style",
+					ControlGroup = 1,
+					Page = "Controls",
+				},
+				Size = InstanceInput {
+					SourceOp = "CaptionText",
+					Source = "Size",
+					Name = "Font Size",
+					Default = 0.064,
+					Page = "Controls",
+				},
+				Red1 = InstanceInput {
+					SourceOp = "CaptionText",
+					Source = "Red1",
+					Name = "Text Color",
+					ControlGroup = 2,
+					Default = 0.96,
+					Page = "Controls",
+				},
+				Green1 = InstanceInput {
+					SourceOp = "CaptionText",
+					Source = "Green1",
+					ControlGroup = 2,
+					Default = 0.96,
+					Page = "Controls",
+				},
+				Blue1 = InstanceInput {
+					SourceOp = "CaptionText",
+					Source = "Blue1",
+					ControlGroup = 2,
+					Default = 0.97,
+					Page = "Controls",
+				},
+				PillOpacity = InstanceInput {
+					SourceOp = "PillBg",
+					Source = "TopLeftAlpha",
+					Name = "Pill Opacity",
+					Default = 0.80,
+					Page = "Controls",
+				},
+				PillRadius = InstanceInput {
+					SourceOp = "PillMask",
+					Source = "CornerRadius",
+					Name = "Pill Roundness",
+					Default = 1.0,
+					Page = "Controls",
+				},
+				Center = InstanceInput {
+					SourceOp = "CaptionText",
+					Source = "Center",
+					Name = "Position",
+					Page = "Controls",
+				}
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput {
+					SourceOp = "FadeSlideMerge",
+					Source = "Output",
+				}
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				CaptionText = TextPlus {
+					CtrlWZoom = false,
+					CtrlWShown = false,
+					Inputs = {
+						Width = Input { Value = 1920, },
+						Height = Input { Value = 1080, },
+						UseFrameFormatSettings = Input { Value = 1, },
+						Center = Input { Value = { 0.5, 0.22 }, },
+						StyledText = Input { Value = "Here is the 3-step framework", },
+						Font = Input { Value = "Avenir Next", },
+						Style = Input { Value = "Demi Bold", },
+						Size = Input { Value = 0.064, },
+						VerticalJustificationNew = Input { Value = 3, },
+						HorizontalJustificationNew = Input { Value = 3, },
+						Red1 = Input { Value = 0.96, },
+						Green1 = Input { Value = 0.96, },
+						Blue1 = Input { Value = 0.97, }
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 49.5 } },
+					Version = 1
+				},
+				PillMask = RectangleMask {
+					CtrlWZoom = false,
+					CtrlWShown = false,
+					Inputs = {
+						MaskWidth = Input { Value = 1920, },
+						MaskHeight = Input { Value = 1080, },
+						PixelAspect = Input { Value = { 1, 1 }, },
+						ClippingMode = Input { Value = FuID { "None" }, },
+						Center = Input { Expression = "CaptionText.Center", },
+						CornerRadius = Input { Value = 1.0, },
+						SoftEdge = Input { Value = 0.0015, },
+						Width = Input {
+							Expression = ": local s = tostring(CaptionText.StyledText.Value or ''); local best = 3; for line in s:gmatch('[^\\r\\n]+') do if #line > best then best = #line end end; return math.min(0.92, best * CaptionText.Size * 0.50 + CaptionText.Size * 1.15)",
+						},
+						Height = Input {
+							Expression = ": local s = tostring(CaptionText.StyledText.Value or ''); local _, nl = s:gsub('\\n', '\\n'); local lines = nl + 1; return math.min(0.65, lines * CaptionText.Size * 1.42 + CaptionText.Size * 0.55)",
+						}
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 115.5 } },
+				},
+				PillBg = Background {
+					CtrlWShown = false,
+					Inputs = {
+						EffectMask = Input {
+							SourceOp = "PillMask",
+							Source = "Mask",
+						},
+						Width = Input { Value = 1920, },
+						Height = Input { Value = 1080, },
+						UseFrameFormatSettings = Input { Value = 1, },
+						TopLeftRed = Input { Value = 0.07, },
+						TopLeftGreen = Input { Value = 0.07, },
+						TopLeftBlue = Input { Value = 0.09, },
+						TopLeftAlpha = Input { Value = 0.80, }
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 115.5 } },
+				},
+				PillComposite = Merge {
+					CtrlWShown = false,
+					Inputs = {
+						Background = Input {
+							SourceOp = "PillBg",
+							Source = "Output",
+						},
+						Foreground = Input {
+							SourceOp = "CaptionText",
+							Source = "Output",
+						},
+						PerformDepthMerge = Input { Value = 0, }
+					},
+					ViewInfo = OperatorInfo { Pos = { 330, 49.5 } },
+				},
+				SlideUpMotion = Transform {
+					CtrlWShown = false,
+					Inputs = {
+						Center = Input {
+							Expression = ": local t = math.max(0, math.min(12, time - comp.RenderStart)) / 12; local ease = 1 - (1 - t) * (1 - t) * (1 - t); return Point(0.5, 0.476 + 0.024 * ease)",
+						},
+						Input = Input {
+							SourceOp = "PillComposite",
+							Source = "Output",
+						}
+					},
+					ViewInfo = OperatorInfo { Pos = { 440, 49.5 } },
+				},
+				TransparentCanvas = Background {
+					CtrlWShown = false,
+					Inputs = {
+						Width = Input { Value = 1920, },
+						Height = Input { Value = 1080, },
+						UseFrameFormatSettings = Input { Value = 1, },
+						TopLeftRed = Input { Value = 0, },
+						TopLeftGreen = Input { Value = 0, },
+						TopLeftBlue = Input { Value = 0, },
+						TopLeftAlpha = Input { Value = 0, }
+					},
+					ViewInfo = OperatorInfo { Pos = { 440, 115.5 } },
+				},
+				FadeSlideMerge = Merge {
+					CtrlWShown = false,
+					Inputs = {
+						Blend = Input {
+							Expression = ": local t = math.max(0, math.min(10, time - comp.RenderStart)) / 10; return t * t * (3 - 2 * t)",
+						},
+						Background = Input {
+							SourceOp = "TransparentCanvas",
+							Source = "Output",
+						},
+						Foreground = Input {
+							SourceOp = "SlideUpMotion",
+							Source = "Output",
+						},
+						PerformDepthMerge = Input { Value = 0, }
+					},
+					ViewInfo = OperatorInfo { Pos = { 550, 49.5 } },
+				}
+			},
+		}
+	},
+	ActiveTool = "CleanMinimal"
+}

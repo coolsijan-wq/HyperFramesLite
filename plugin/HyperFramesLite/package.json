@@ -1,0 +1,9 @@
+{
+  "name": "hyperframes-lite",
+  "productName": "HyperFrames Lite",
+  "version": "1.0.0",
+  "description": "Native DaVinci Resolve Studio Workflow Integration Plugin for viral captions and titles",
+  "main": "main.js",
+  "author": "HyperFrames Lite",
+  "license": "MIT"
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BlackmagicDesign>
+    <Plugin>
+        <Id>com.hyperframes.lite</Id>
+        <Name>HyperFrames Lite</Name>
+        <Version>1.0.0</Version>
+        <Description>Lightweight preset panel for viral captions and titles using native Fusion macros</Description>
+        <FilePath>main.js</FilePath>
+    </Plugin>
+</BlackmagicDesign>
